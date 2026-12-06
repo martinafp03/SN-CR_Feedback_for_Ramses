@@ -6,3 +6,7 @@ doc_SF_SN.ipynb
 SED.zip
 tuto_disc.ipynb
 ramses/
+output_*/
+movie1
+movie2
+*.log
