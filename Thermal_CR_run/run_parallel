@@ -1,0 +1,8 @@
+To compile:
+cd ramses/bin
+make clean
+make NDIM=3 MPI=1 PATCH=../patch/SN-CR NENER=1 EXEC=ramses-thermal-CR
+
+To run:
+cd Thermal_CR_run
+mpirun -np 32 your-path-to-ramses/bin/ramses-thermal-CR3d setup.nml > run.log &

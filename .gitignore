@@ -5,7 +5,10 @@ SED/
 doc_SF_SN.ipynb
 SED.zip
 tuto_disc.ipynb
-ramses/
+/ramses/*
+!/ramses/patch/
+/ramses/patch/*
+!/ramses/patch/SN-CR/
 output_*/
 movie1
 movie2

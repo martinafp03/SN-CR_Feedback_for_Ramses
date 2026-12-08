@@ -6,12 +6,12 @@ yt.set_log_level(0)
 import os
 
 # Load RAMSES snapshot with Yt
-name = 'Thermal_run/'
+name = 'Thermal_CR_run/'
 snap=51 # Snapshot number to look at
 snapstr = "%05d" % snap
 path='/home/mferna08/projet_numerique/SN-CR_Feedback_for_Ramses/' + name
 path_to_save_plots='/home/mferna08/projet_numerique/SN-CR_Feedback_for_Ramses/plots/plots_' + name
-plot_titles = {'Thermal_run/': 'Thermal Feedback'}
+plot_titles = {'Thermal_run/': 'Thermal Feedback', 'Thermal_CR_run/': 'Thermal + CR Feedback'}
 ds = yt.load(path+'output_'+snapstr+'/info_'+snapstr+'.txt')
 
 # Show projection maps
@@ -49,5 +49,5 @@ plt.plot(time/1e6, sfr)
 plt.title('Star formation rate for '  + plot_titles[name])
 plt.xlabel('Time  [Myr]')
 plt.ylabel(r'SFR  [M$_\odot$ yr$^{-1}$]')
-plt.ylim(0, 0.0025)
+plt.ylim(0, 0.0035)
 fig1.savefig(os.path.join(path_to_save_plots, 'SFR.png'))
