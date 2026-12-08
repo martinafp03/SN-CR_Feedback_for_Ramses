@@ -6,12 +6,12 @@ yt.set_log_level(0)
 import os
 
 # Load RAMSES snapshot with Yt
-name = 'Thermal_CR_run/'
+name = 'Thermal_CR_losses_run/'
 snap=51 # Snapshot number to look at
 snapstr = "%05d" % snap
 path='/home/mferna08/projet_numerique/SN-CR_Feedback_for_Ramses/' + name
 path_to_save_plots='/home/mferna08/projet_numerique/SN-CR_Feedback_for_Ramses/plots/plots_' + name
-plot_titles = {'Thermal_run/': 'Thermal Feedback', 'Thermal_CR_run/': 'Thermal + CR Feedback'}
+plot_titles = {'Thermal_run/': 'Thermal Feedback', 'Thermal_CR_run/': 'Thermal + CR Feedback', 'Thermal_CR_losses_run/': 'Thermal + CR Feedback + CR losses'}
 ds = yt.load(path+'output_'+snapstr+'/info_'+snapstr+'.txt')
 
 # Show projection maps
@@ -53,7 +53,7 @@ plt.ylim(0, 0.0035)
 fig1.savefig(os.path.join(path_to_save_plots, 'SFR.png'))
 
 #CR plots:
-if plot_titles[name] == 'Thermal + CR Feedback':
+if plot_titles[name] == 'Thermal + CR Feedback' or plot_titles[name] == 'Thermal + CR Feedback + CR losses':
     print([f for f in ds.field_list if f[0] == 'ramses'])
     f_th=('ramses', 'Pressure')
     f_cr=('ramses', 'hydro_non_thermal_pressure_01')
