@@ -26,7 +26,7 @@ initfile(1)='../ICs/dwarf_galaxy/'
 &AMR_PARAMS
 boxlen=50                 ! 50 kpc
 levelmin=7                ! 50 kpc / 2^7  = 390 pc resolution
-levelmax=13               ! 50 kpc / 2^13 =  6.1 pc resolution
+levelmax=12               ! 50 kpc / 2^12 =  12.2 pc resolution
 ngridmax=200000
 npartmax=1000000
 /
