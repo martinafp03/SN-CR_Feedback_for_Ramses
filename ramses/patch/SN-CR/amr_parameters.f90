@@ -186,6 +186,9 @@ module amr_parameters
   integer::momentum_feedback=0       ! Use supernovae momentum feedback if cooling radius not resolved
   integer::strict_equilibrium=0      ! Hydro scheme to preserve exactly hydrostatic equilibrium
   real(dp) :: f_cr=0.1d0             ! Fraction of thermal energy converted into cosmic ray energy in SN feedback (Martina)
+  logical :: cr_losses=.false.       ! Activate cosmic ray energy losses (cooling) in cooling_fine.f90 (Martina)
+  real(dp) :: lambda_c=1.65d-16      ! Coulomb losses coefficient - Fulai Guo and S. Peng Oh (2008) (Martina)
+  real(dp) :: lambda_h=5.86d-16      ! Hadronic collisions losses coefficient - Fulai Guo and S. Peng Oh (2008) (Martina)
 
   ! PIC dust parameters
   real(dp)::charge_to_mass=0.0       ! Charge to mass ratio for dust grains

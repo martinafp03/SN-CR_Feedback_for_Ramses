@@ -98,8 +98,7 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
 !(martina)
 #if NENER>0 
   integer::irad
-  real(dp):: factor, ecr_old, ecr_new, decr, nH_scaled
-  real(dp), parameter :: lambda_c = 1.65d-16, lambda_h = 5.86d-16
+  real(dp):: factor, ecr_old, ecr_new, decr, nH_scaled, n_e
 #endif
 
   ! Mesh spacing in that level
@@ -572,18 +571,21 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
 
 ! Update CR loss energy (martina)
 #if NENER>0
-      factor=(lambda_c + 1.0d0/6.0d0*lambda_h)/(lambda_c + lambda_h)
-      if(cooling.or.neq_chem) then 
-         do i=1, nleaf
-            nH_scaled=nH(i)*scale_nH
-            ecr_old=uold(ind_leaf(i),inener)
-            ecr_new=ecr_old*exp(-(lambda_c + lambda_h)*nH_scaled*dtcool)
-            decr= ecr_new - ecr_old
-            uold(ind_leaf(i),inener)=ecr_new
-            err(i)=ecr_new
-            T2(i)=T2(i) - factor*decr
-         end do
-      endif
+      do irad=0,nener-1
+         factor=(lambda_c + 1.0d0/6.0d0*lambda_h)/(lambda_c + lambda_h)
+         if(cr_losses .eqv. .true.)then 
+            do i=1, nleaf
+               nH_scaled=nH(i)*scale_nH
+               n_e=1.16*nH_scaled
+               ecr_old=uold(ind_leaf(i),inener + irad)
+               ecr_new=ecr_old*exp(-(lambda_c + lambda_h)*n_e*dtcool)
+               decr= ecr_new - ecr_old
+               uold(ind_leaf(i),inener + irad)=ecr_new
+               err(i)= err(i) + ecr_new
+               T2(i)=T2(i) - factor*decr
+            end do
+         endif
+      end do
 #endif
 
      ! Update total fluid energy

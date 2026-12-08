@@ -450,7 +450,9 @@ subroutine feedbk(ind_grid,ind_part,ind_grid_part,ng,np,ilevel)
 
       ! Add CR energy (martina)
 #if NENER>0 
-      unew(indp(j),inener)=unew(indp(j),inener)+f_cr*ethermal(j)*(1d0+RAD_BOOST)
+   do irad=0,nener-1
+      unew(indp(j),inener + irad)=unew(indp(j),inener + irad)+f_cr*ethermal(j)*(1d0+RAD_BOOST)
+   enddo
 #endif
 
   end do

@@ -70,6 +70,9 @@ yield=0.1                       ! SN metal yield
 eta_sn=0.2                      ! Stellar pop mass fraction that goes SN
 t_sne=3.                        ! Stellar particle age at which to go SN, in Myr
 f_cr=0.1                        ! Percentage of the thermal energy that is converted into CR energy
+cr_losses=.false.               ! Activate cosmic ray energy losses (cooling) in cooling_fine.f90
+lambda_c=1.65d-16               ! Coulomb losses coefficient - Fulai Guo and S. Peng Oh (2008)
+lambda_h=5.86d-16               ! Hadronic collisions losses coefficient - Fulai Guo and S. Peng Oh (2008)
 /
 
 &HYDRO_PARAMS
