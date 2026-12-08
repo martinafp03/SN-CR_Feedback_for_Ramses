@@ -5,4 +5,4 @@ make NDIM=3 MPI=1 EXEC=ramses
 
 To run:
 cd Thermal_run
-mpirun -np 8 your-path-to-ramses/bin/ramses3d setup.nml > run.log &
+mpirun -np 32 your-path-to-ramses/bin/ramses3d setup.nml > run.log &
