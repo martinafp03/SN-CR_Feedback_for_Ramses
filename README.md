@@ -35,7 +35,7 @@ $$
 \qquad n_e = 1.16  n_\mathrm{H},
 $$
 
-with $\Lambda_c = 1.65\times10^{-16}\ \mathrm{cm^3~s^{-1}}$ (Coulomb) and $\Lambda_h = 5.86\times10^{-16}\ \mathrm{cm^3~s^{-1}}$ (hadronic), following Guo & Oh (2008). This equation is integrated exactly over each cooling time step $\Delta t$:
+with $\Lambda_c = 1.65 \times 10^{-16}$ cm³ s⁻¹ (Coulomb) and $\Lambda_h = 5.86 \times 10^{-16}$ cm³ s⁻¹ (hadronic), following Guo & Oh (2008). This equation is integrated exactly over each cooling time step $\Delta t$:
 
 $$
 e_\mathrm{CR}(t+\Delta t) = e_\mathrm{CR}(t)  \exp\left[-(\Lambda_c + \Lambda_h)  n_e  \Delta t\right].
@@ -233,6 +233,11 @@ python plots/plots.py --run Thermal_CR_losses_run --snap 51
 ---
 
 ## License
+
+This project is licensed under the GNU General Public License v3.0 or later (GPL-3.0-or-later). See [LICENSE](LICENSE).
+
+The files in `ramses/patch/SN-CR/` are modified versions of RAMSES routines, originally distributed under the CeCILL license.
+
 
 ---
 
