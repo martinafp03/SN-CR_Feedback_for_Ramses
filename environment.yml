@@ -1,0 +1,16 @@
+name: ramses-env
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10
+  # runtime dependencies
+  - numpy
+  - yt
+  - matplotlib
+  # development tools
+  - pytest
+  - black
+  - sphinx
+  - pip
+  # optional: to make movies from the simulation outputs
+  # - ffmpeg
