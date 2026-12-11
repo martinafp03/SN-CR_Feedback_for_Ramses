@@ -25,20 +25,20 @@ The CR energy is stored in a non-thermal energy variable of RAMSES (`NENER=1`).
 **1. CR injection.** At each SN event, a fraction $f_\mathrm{CR}$ of the thermal energy released by the SN is deposited as CR energy in the host cell:
 
 $$
-\Delta E_\mathrm{CR} = f_\mathrm{CR} \, E_\mathrm{th,SN}, \qquad f_\mathrm{CR} = 0.1 .
+\Delta E_\mathrm{CR} = f_\mathrm{CR}   E_\mathrm{th}, \qquad f_\mathrm{CR} = 0.1 .
 $$
 
 **2. CR energy losses.** CRs lose energy through Coulomb interactions and hadronic collisions with the gas, at a rate proportional to the electron density $n_e$:
 
 $$
-\frac{\mathrm{d}e_\mathrm{CR}}{\mathrm{d}t} = -(\Lambda_c + \Lambda_h)\, n_e \, e_\mathrm{CR},
-\qquad n_e = 1.16\, n_\mathrm{H},
+\frac{\mathrm{d}e_\mathrm{CR}}{\mathrm{d}t} = -(\Lambda_c + \Lambda_h)  n_e   e_\mathrm{CR},
+\qquad n_e = 1.16  n_\mathrm{H},
 $$
 
-with $\Lambda_c = 1.65\times10^{-16}\ \mathrm{cm^3\,s^{-1}}$ (Coulomb) and $\Lambda_h = 5.86\times10^{-16}\ \mathrm{cm^3\,s^{-1}}$ (hadronic), following Guo & Oh (2008). This equation is integrated exactly over each cooling time step $\Delta t$:
+with $\Lambda_c = 1.65\times10^{-16}\ \mathrm{cm^3~s^{-1}}$ (Coulomb) and $\Lambda_h = 5.86\times10^{-16}\ \mathrm{cm^3~s^{-1}}$ (hadronic), following Guo & Oh (2008). This equation is integrated exactly over each cooling time step $\Delta t$:
 
 $$
-e_\mathrm{CR}(t+\Delta t) = e_\mathrm{CR}(t)\, \exp\!\left[-(\Lambda_c + \Lambda_h)\, n_e\, \Delta t\right].
+e_\mathrm{CR}(t+\Delta t) = e_\mathrm{CR}(t)  \exp\left[-(\Lambda_c + \Lambda_h)  n_e  \Delta t\right].
 $$
 
 **3. Gas heating.** All the Coulomb losses and 1/6 of the hadronic losses are transferred to the thermal energy of the gas; the rest is lost from the system (radiated). The fraction of the lost CR energy given back to the gas is therefore
@@ -55,6 +55,9 @@ CR transport (diffusion, streaming) is **not** included in this model.
 
 ```
 SN-CR_Feedback_for_Ramses/
+├── ICs/dwarf_galaxy/
+│   └── dwarf_galaxy.config      #DICE configuration (from the RAMSES tutorial)
+    └── dwarf_galaxy.params      # galaxy parameters (from the RAMSES tutorial) 
 ├── ramses/patch/SN-CR/          # Modified RAMSES Fortran routines (the CR patch)
 │   ├── amr_parameters.f90       #   declaration of the new parameters
 │   ├── read_hydro_params.f90    #   reading of the new parameters from the namelist
@@ -89,21 +92,25 @@ All modifications to the original RAMSES routines are marked with the comment `(
 
 ## Installation
 
-The installation follows the RAMSES tutorial [*Idealised Disc Galaxy*](https://ramses-tutorials.readthedocs.io/en/latest/Idealised-Disc-Galaxy/tuto_disc.html). Steps 1 to 3 set up RAMSES, DICE and the initial conditions as in the tutorial; steps 4 to 7 add this project on top of it.
+The installation is based on the RAMSES tutorial [*Idealised Disc Galaxy*](https://ramses-tutorials.readthedocs.io/en/latest/Idealised-Disc-Galaxy/tuto_disc.html). In the following, `<repo>` denotes the path to this repository and `<path-to-ramses>` the path to the RAMSES code.
 
-### 1. Get the RAMSES tutorials and RAMSES
+### 1. Clone this repository
 
 ```bash
-git clone https://github.com/ramses-organisation/ramses-tutorials
-cd ramses-tutorials/Idealised-Disc-Galaxy/
+git clone git@github.com:martinafp03/SN-CR_Feedback_for_Ramses.git
+cd SN-CR_Feedback_for_Ramses
+```
+
+### 2. Get RAMSES
+
+Clone RAMSES **outside** this repository (for instance next to it):
+
+```bash
+cd ..
 git clone https://github.com/ramses-organisation/ramses
 ```
 
-In the following, `<tutorial>` denotes the path to `ramses-tutorials/Idealised-Disc-Galaxy/`.
-
-### 2. Install DICE
-
-From `<tutorial>`:
+### 3. Install DICE
 
 ```bash
 git clone https://bitbucket.org/vperret/dice
@@ -115,51 +122,28 @@ make
 make install
 ```
 
-Depending on your compiler and CMake versions, you may need to add `-DCMAKE_C_FLAGS="-fcommon"` and/or `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` to the `cmake ..` command. The DICE executable is `<tutorial>/dice/build/bin/dice`.
+Depending on your compiler and CMake versions, you may need to add `-DCMAKE_C_FLAGS="-fcommon"` and/or `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` to the `cmake ..` command. The DICE executable is `dice/build/bin/dice`.
 
-### 3. Generate the initial conditions
+### 4. Generate the initial conditions
 
-The DICE configuration file of the dwarf galaxy is provided by the tutorial in `<tutorial>/ICs/dwarf_galaxy/`:
-
-```bash
-cd <tutorial>/ICs/dwarf_galaxy
-<tutorial>/dice/build/bin/dice dwarf_galaxy.config
-```
-
-This takes a few minutes and creates, in the same folder, the files `dwarf_galaxy.params.rzN` (N = 1–5) and **`dwarf_galaxy.g2`**, the initial conditions read by RAMSES.
-
-### 4. Clone this repository
-
-Anywhere on your machine (for instance next to `ramses-tutorials/`):
+The DICE configuration file of the dwarf galaxy (taken from the RAMSES tutorial) is provided in `ICs/dwarf_galaxy/`. Generate the initial conditions directly in this folder:
 
 ```bash
-git clone git@github.com:martinafp03/SN-CR_Feedback_for_Ramses.git
-cd SN-CR_Feedback_for_Ramses
+cd <repo>/ICs/dwarf_galaxy
+<path-to-dice>/build/bin/dice dwarf_galaxy.config
 ```
+
+This takes a few minutes and creates the files `dwarf_galaxy.params.rzN` (N = 1–5) and **`dwarf_galaxy.g2`**, the initial conditions read by RAMSES. These generated files are not tracked by git.
 
 ### 5. Add the SN-CR patch to RAMSES
 
-Copy the patch into the `patch/` directory of the RAMSES code cloned in step 1:
-
 ```bash
-cp -r ramses/patch/SN-CR <tutorial>/ramses/patch/
+cp -r <repo>/ramses/patch/SN-CR <path-to-ramses>/patch/
 ```
 
-### 6. Link the initial conditions
+### 6. Compile RAMSES
 
-Each run is launched from its own folder (e.g. `Thermal_CR_losses_run/`) and reads the initial conditions from `../ICs/dwarf_galaxy/dwarf_galaxy.g2`, i.e. from an `ICs/` folder at the root of this repository. From the root of this repository, either link or copy the folder generated in step 3:
-
-```bash
-ln -s <tutorial>/ICs ICs        # symbolic link (recommended)
-# or
-cp -r <tutorial>/ICs ICs        # copy
-```
-
-The `ICs/` folder is not tracked by git.
-
-### 7. Compile RAMSES
-
-Compile one executable per configuration, from the RAMSES `bin/` directory (`<path-to-ramses>` = `<tutorial>/ramses`):
+Compile one executable per configuration, from the RAMSES `bin/` directory:
 
 ```bash
 cd <path-to-ramses>/bin
@@ -177,9 +161,9 @@ make clean
 make NDIM=3 MPI=1 PATCH=../patch/SN-CR NENER=1 EXEC=ramses-thermal-CR-losses
 ```
 
-This produces `ramses3d`, `ramses-thermal-CR3d` and `ramses-thermal-CR-losses3d` in `<path-to-ramses>/bin/`. No DICE patch is needed: recent versions of RAMSES read DICE initial conditions natively.
+This produces `ramses3d`, `ramses-thermal-CR3d` and `ramses-thermal-CR-losses3d` in `<path-to-ramses>/bin/`. 
 
-### 8. Python environment
+### 7. Python environment
 
 ```bash
 conda create -n ramses-env python numpy yt matplotlib -c conda-forge
@@ -249,8 +233,6 @@ python plots/plots.py --run Thermal_CR_losses_run --snap 51
 ---
 
 ## License
-
-<!-- TODO: choose a license -->
 
 ---
 

@@ -1,6 +1,7 @@
 .vscode/
 dice/
-ICs/
+ICs/**/*.g2
+ICs/**/*.params.rz*
 SED/
 doc_SF_SN.ipynb
 SED.zip
