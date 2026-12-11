@@ -1,0 +1,23 @@
+[project]
+name = "sn_cr_analysis"
+version = "0.1.0"
+description = "Analysis tools for RAMSES simulations with cosmic-ray supernova feedback"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Maria Martina Fernandez Pra Baldi" },
+]
+dependencies = [
+    "numpy",
+    "yt",
+    "matplotlib",
+]
+
+[project.urls]
+Repository = "https://github.com/martinafp03/SN-CR_Feedback_for_Ramses"
+
+[dependency-groups]
+dev = ["pytest", "black"]
+docs = ["sphinx"]

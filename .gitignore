@@ -15,3 +15,7 @@ movie1
 movie2
 *.log
 plots_*/
+*.egg-info/
+__pycache__/
+build/
+dist/
