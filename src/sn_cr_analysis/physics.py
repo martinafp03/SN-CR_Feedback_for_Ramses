@@ -5,7 +5,7 @@ import numpy as np
 def energy_density(pressure, gamma):
     return pressure / (gamma - 1)
 
-def star_formation_rate(masses, birth_time, t_min, t_max, n_bins=100):
+def star_formation_rate(masses, birth_times, t_min, t_max, n_bins=100):
     masses=np.asarray(masses, dtype=float)
     birth_times = np.asarray(birth_times, dtype=float)
     if masses.shape != birth_times.shape:
