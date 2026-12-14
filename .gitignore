@@ -19,3 +19,4 @@ plots_*/
 __pycache__/
 build/
 dist/
+check_snapshot.py
