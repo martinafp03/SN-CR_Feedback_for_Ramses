@@ -21,3 +21,4 @@ build/
 dist/
 check_snapshot.py
 src/sn_cr_analysis/make_plots.py
+examples/**/*.png
