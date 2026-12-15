@@ -57,6 +57,30 @@ class Snapshot:
         """True if the output contains a cosmic-ray energy field."""
         return CR_PRESSURE_FIELD in self.ds.field_list
 
+    @property
+    def thermal_energy(self):
+        """Total thermal energy of the gas in the box [erg]."""
+        ad = self.all_data
+        e_th = physics.energy_density(ad[THERMAL_PRESSURE_FIELD], GAMMA_GAS)
+        return (e_th * ad["index", "cell_volume"]).sum().in_units("erg")
+
+    @property
+    def cr_energy(self):
+        """Total cosmic-ray energy in the box [erg] (0 for a run without CRs)."""
+        if not self.has_cr:
+            return self.ds.quan(0, "erg")
+        ad = self.all_data
+        p_cr = self.ds.arr(ad[CR_PRESSURE_FIELD].v, "code_pressure")
+        e_cr = physics.energy_density(p_cr, GAMMA_CR)
+        return (e_cr * ad["index", "cell_volume"]).sum().in_units("erg")
+
+    @property
+    def kinetic_energy(self):
+        """Total kinetic energy of the gas in the box [erg]."""
+        ad = self.all_data
+        e_kin = ad["gas", "kinetic_energy_density"]
+        return (e_kin * ad["index", "cell_volume"]).sum().in_units("erg")
+
     def star_formation_history(self, n_bins=100, t_min=-100.0):
         ad = self.all_data
         masses = ad["star", "particle_mass"].in_units("Msun").v
