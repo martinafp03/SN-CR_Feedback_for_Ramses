@@ -582,11 +582,7 @@ subroutine coolfine1(ind_grid,ngrid,ilevel)
                decr= ecr_new - ecr_old
                uold(ind_leaf(i),inener + irad)=ecr_new
                err(i)= err(i) + decr
-               if(cooling .or. neq_chem)then
-                  T2(i)=T2(i) - factor*decr
-               else
-                  uold(ind_leaf(i),neul) = uold(ind_leaf(i),neul) + (1d0-factor)*decr
-               endif
+               T2(i)=T2(i) - factor*decr
             end do
          endif
       end do
