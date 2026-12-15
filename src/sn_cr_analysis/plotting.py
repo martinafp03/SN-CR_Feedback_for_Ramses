@@ -25,39 +25,6 @@ def get_title(snapshot):
     return plot_titles.get(name, name)
 
 
-def density_projection(snapshot, path_to_save_plots, axis="z"):
-    os.makedirs(path_to_save_plots, exist_ok=True)
-    p = yt.ProjectionPlot(
-        snapshot.ds, axis, ("gas", "density"), width=(8, "kpc"), method="max"
-    )
-    p.set_unit(("gas", "density"), "g/cm**3")
-    p.set_figure_size(5)
-    p.annotate_title(get_title(snapshot))
-    p.save(os.path.join(path_to_save_plots, "Density_" + views[axis] + ".png"))
-
-
-def cr_energy_projection(snapshot, path_to_save_plots, axis="z"):
-    os.makedirs(path_to_save_plots, exist_ok=True)
-    snapshot.add_cr_fields()
-    field = ("gas", "cosmic_ray_energy_density")
-    p = yt.ProjectionPlot(
-        snapshot.ds, axis, field, weight_field=("gas", "density"), width=(8, "kpc")
-    )
-    p.annotate_title(get_title(snapshot))
-    p.save(os.path.join(path_to_save_plots, "CR_energy_" + views[axis] + ".png"))
-
-
-def cr_ratio_slice(snapshot, path_to_save_plots, axis="x", zlim=(1e-3, 1e3)):
-    os.makedirs(path_to_save_plots, exist_ok=True)
-    snapshot.add_cr_fields()
-    field = ("gas", "cr_ratio")
-    p = yt.SlicePlot(snapshot.ds, axis, field, width=(6, "kpc"))
-    p.set_zlim(field, zlim[0], zlim[1])
-    p.set_cmap(field, "RdBu_r")
-    p.annotate_title(get_title(snapshot))
-    p.save(os.path.join(path_to_save_plots, "ratio_CR-thermal_" + views[axis] + ".png"))
-
-
 def plot_sfr(snapshots, path_to_save_plots):
     os.makedirs(path_to_save_plots, exist_ok=True)
     fig = plt.figure()
