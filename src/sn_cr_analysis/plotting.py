@@ -1,7 +1,6 @@
 """Figures for the SN-CR feedback simulations."""
 
 import os
-
 import matplotlib.pyplot as plt
 import numpy as np
 import yt
@@ -21,11 +20,33 @@ views = {"z": "face_on", "x": "edge_on"}
 
 
 def get_title(snapshot):
+    """Return the title of the run of a snapshot.
+    
+    Parameters
+    ----------
+    snapshot : Snapshot
+        A snapshot of one of the runs.
+    
+    Returns
+    -------
+    str
+        The title given in "plot_titles", or the name of the run folder if the run is not listed there.
+    """
     name = snapshot.run_dir.name
     return plot_titles.get(name, name)
 
 
 def plot_sfr(snapshots, path_to_save_plots):
+    """Plot the star formation rate of several runs on the same graph.
+    
+    Parameters
+    ----------
+    snapshots : list of Snapshot
+        One snapshot per run, usually the last output of each run.
+    path_to_save_plots : str
+        Folder where the figure "SFR.png" will be saved (created if needed).
+    """
+
     os.makedirs(path_to_save_plots, exist_ok=True)
     fig = plt.figure()
     for snapshot in snapshots:
@@ -49,6 +70,32 @@ def get_image(
     is_slice=False,
     resolution=400,
 ):
+    """Compute a 2D image of a field, centred on the box centre.
+    
+    Parameters
+    ----------
+    snapshot : Snapshot
+        The snapshot to image.
+    field: tuple of str
+        yt field to image, ex: ("gas", "density"). 
+    axis : str
+        Line of sight: "z" (face-on) or "x" (edge-on).
+    width : float
+        Width of the image in kpc.
+    weight_field : tuple of str, optional
+        Weight of the projection. Default is None (no weighting).
+    method : str, optional
+        Projection method of yt, ex: "integrate" (default) or "max".
+    is_slice: bool, optional
+        If True, take a slice through the centre instead of a projection.
+    resolution: int, optional
+        Number of pixels on each side. Default is 400.
+
+    Returns
+    -------
+    numpy.ndarray
+        Image of shape (resolution, resolution) of the field.
+    """
     ds = snapshot.ds
     center = ds.domain_center
     if is_slice:
@@ -60,6 +107,26 @@ def get_image(
 
 
 def plot_grid(snapshots, images, width, cmap, label, filename, zlim=None):
+    """Draw a grid of images (one row per run, one column per time) and save it.
+    
+    Parameters
+    ----------
+    snapshots : list of list of Snapshot
+        snapshots[i][j] is the snapshot of run i at time j.
+    images : list of list of numpy.ndarray
+        images[i][j] is the image of run i at time j.
+    width : float
+        Width of the images in kpc.
+    cmap : str
+        Name of the matplotlib colormap to use.
+    label : str
+        Label of the colorbar.
+    filename : str
+        Path to save the figure.
+    zlim : tuple of float, optional
+        Limits of the colorbar, shared by all the panels. Default: from the largest value of all the images down to 6 orders of magnitude below it.
+
+    """
     if zlim is None:
         vmax = np.nanmax([np.nanmax(image) for row in images for image in row])
         zlim = (vmax / 1e6, vmax)
@@ -95,6 +162,20 @@ def plot_grid(snapshots, images, width, cmap, label, filename, zlim=None):
 
 
 def density_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
+    """Grid of gas density maps: one row per run, one column per output.
+    Each panel shows the maximum gas density along the line of sight.
+    
+    Parameters
+    ----------
+    run_dirs : list of str
+        Folders of the runs to compare.
+    snaps : list of int
+        Numbers of the outputs to compare.
+    path_to_save_plots : str
+        Folder where the figure will be saved (created if needed).
+    axis : str, optional
+        Line of sight: default "z" (face-on), "x" (edge-on).
+    """
     os.makedirs(path_to_save_plots, exist_ok=True)
     field = ("gas", "density")
     snapshots, images = [], []
@@ -113,6 +194,21 @@ def density_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
 
 
 def cr_energy_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
+    """Grid of CR energy density maps: one row per run, one column per output.
+    Each panel shows the density-weighted projection of the CR energy density.
+
+    Parameters
+    ----------
+    run_dirs : list of str
+        Folders of the runs to compare (they must contain cosmic rays).
+    snaps : list of int
+        Numbers of the outputs to show.
+    path_to_save_plots : str
+        Folder where the figure will be saved (created if needed).
+    axis : str, optional
+        Line of sight: default "z" (face-on), "x" (edge-on). 
+    
+    """
     os.makedirs(path_to_save_plots, exist_ok=True)
     field = ("gas", "cosmic_ray_energy_density")
     snapshots, images = [], []
@@ -135,6 +231,20 @@ def cr_energy_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
 
 
 def cr_ratio_grid(run_dirs, snaps, path_to_save_plots, axis="x"):
+    """Grid of slices of P_CR / P_th: one row per run, one column per output.
+    The colorbar goes from 1e-3 to 1e3, so that white means P_CR = P_th, red means P_CR > P_th, and blue means P_CR < P_th.
+    
+    Parameters
+    ----------
+    run_dirs : list of str
+        Folders of the runs to compare (they must contain cosmic rays).
+    snaps : list of int
+        Numbers of the outputs to show.
+    path_to_save_plots : str
+        Folder where the figure will be saved (created if needed).
+    axis : str, optional
+        Line of sight: default "x" (edge-on), "z" (face-on). 
+    """
     os.makedirs(path_to_save_plots, exist_ok=True)
     field = ("gas", "cr_ratio")
     snapshots, images = [], []
@@ -154,30 +264,4 @@ def cr_ratio_grid(run_dirs, snaps, path_to_save_plots, axis="x"):
             path_to_save_plots, "ratio_CR-thermal_grid_" + views[axis] + ".png"
         ),
         zlim=(1e-3, 1e3),
-    )
-
-
-def cr_losses_effect_grid(
-    run_no_losses, run_losses, snaps, path_to_save_plots, axis="z"
-):
-    os.makedirs(path_to_save_plots, exist_ok=True)
-    field = ("gas", "cosmic_ray_energy_density")
-    row, ratios = [], []
-    for snap in snaps:
-        s_no = Snapshot(run_no_losses, snap)
-        s_yes = Snapshot(run_losses, snap)
-        s_no.add_cr_fields()
-        s_yes.add_cr_fields()
-        image_no = get_image(s_no, field, axis, 8, weight_field=("gas", "density"))
-        image_yes = get_image(s_yes, field, axis, 8, weight_field=("gas", "density"))
-        row.append(s_yes)
-        ratios.append(image_yes / image_no)
-    plot_grid(
-        [row],
-        [ratios],
-        8,
-        "RdBu_r",
-        r"$e_\mathrm{CR}$ (losses) / $e_\mathrm{CR}$ (no losses)",
-        os.path.join(path_to_save_plots, "CR_losses_effect_" + views[axis] + ".png"),
-        zlim=(1e-2, 1e2),
     )
