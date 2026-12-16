@@ -19,7 +19,7 @@ def energy_density(pressure, gamma):
     
     Examples
     --------
-    >>> energy_density(pressure=1.0, gamma=5/3)
+    >>> round(energy_density(pressure=1.0, gamma=5/3), 6)
     1.5
     """
     return pressure / (gamma - 1)
@@ -52,11 +52,11 @@ def star_formation_rate(masses, birth_times, t_min, t_max, n_bins=100):
 
     Examples
     --------
-    >>> time, sfr = star_formation_rate([1, 2], [0.5, 1.5], 0, 2, n_bins=2)
+    >>> time, sfr = star_formation_rate([1., 2.], [0.5, 1.5], 0., 2., n_bins=2)
     >>> time
     array([0.5, 1.5])
     >>> sfr
-    array([1, 2])
+    array([1., 2.])
     """
     masses=np.asarray(masses, dtype=float)
     birth_times = np.asarray(birth_times, dtype=float)
