@@ -1,3 +1,5 @@
+"""Make the comparison figures of the SN-CR feedback runs."""
+
 import argparse
 import os
 import yt
@@ -8,6 +10,13 @@ RUNS = ["Thermal_run", "Thermal_CR_run", "Thermal_CR_losses_run"]
 
 
 def parse_args():
+    """Read the options given in the terminal.
+    
+    Returns
+    -------
+    argparse.Namespace
+        The options: "base", "runs", "snaps", "outdir" given in the terminal.
+    """
     parser = argparse.ArgumentParser(
         description="Make the comparison figures of the SN-CR feedback runs."
     )
@@ -39,6 +48,7 @@ def parse_args():
 
 
 def main():
+    """Load the runs and make all the comparison figures."""
     args = parse_args()
     yt.set_log_level(40)  # hide the yt INFO messages
 
@@ -60,13 +70,8 @@ def main():
         print("Cosmic-ray maps...")
         plotting.cr_energy_grid(cr_runs, args.snaps, args.outdir, axis="z")
         plotting.cr_energy_grid(cr_runs, args.snaps, args.outdir, axis="x")
+        plotting.cr_ratio_grid(cr_runs, args.snaps, args.outdir, axis="z")
         plotting.cr_ratio_grid(cr_runs, args.snaps, args.outdir, axis="x")
-
-    if len(cr_runs) == 2:
-        print("Effect of the CR losses...")
-        plotting.cr_losses_effect_grid(
-            cr_runs[0], cr_runs[1], args.snaps, args.outdir, axis="z"
-        )
 
     print("Figures saved in", args.outdir)
 
