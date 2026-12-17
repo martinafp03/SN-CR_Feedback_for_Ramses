@@ -19,14 +19,14 @@ CR_PRESSURE_FIELD = ("ramses", "hydro_non_thermal_pressure_01")
 
 
 class Snapshot:
-    """A RAMSES output shapshot loaded with yt. 
+    """A RAMSES output shapshot loaded with yt.
     Parameters
     ----------
     run_dir : str
         Folder of the run, containing the output_* folders.
-    snap : int 
+    snap : int
         Number of the output to load.
-    
+
     Attributes
     ----------
     run_dir : pathlib.Path
@@ -35,7 +35,7 @@ class Snapshot:
         Number of the output.
     ds: yt dataset
         The loaded yt dataset.
-    
+
     Raises
     ------
     FileNotFoundError
@@ -45,7 +45,9 @@ class Snapshot:
     def __init__(self, run_dir, snap):
         self.run_dir = Path(run_dir)
         self.snap = int(snap)
-        info_file = (self.run_dir / f"output_{self.snap:05d}" / f"info_{self.snap:05d}.txt")
+        info_file = (
+            self.run_dir / f"output_{self.snap:05d}" / f"info_{self.snap:05d}.txt"
+        )
         if not info_file.is_file():
             raise FileNotFoundError(f"RAMSES output not found: {info_file}")
         self.ds = yt.load(str(info_file))
@@ -68,7 +70,7 @@ class Snapshot:
             Number of time bins. Default is 100.
         t_min : float, optional
             Start of the time range [yr]. Default is -100.0, which means 100 years before the first star formation.
-        
+
         Returns
         -------
         time : numpy.ndarray
@@ -95,7 +97,7 @@ class Snapshot:
         ------
         ValueError
             If the snapshot does not contain a cosmic-ray field.
-        
+
         """
         if not self.has_cr:
             raise ValueError(f"{self.run_dir.name} has no cosmic-ray field")

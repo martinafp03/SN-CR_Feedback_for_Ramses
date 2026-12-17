@@ -11,7 +11,7 @@ RUNS = ["Thermal_run", "Thermal_CR_run", "Thermal_CR_losses_run"]
 
 def parse_args():
     """Read the options given in the terminal.
-    
+
     Returns
     -------
     argparse.Namespace
