@@ -1,8 +1,10 @@
 # SN-CR Feedback for RAMSES
 
-A simple model of **cosmic-ray (CR) supernova feedback** for the adaptive mesh refinement code [RAMSES](https://github.com/ramses-organisation/ramses), with Python tools to analyse and compare isolated dwarf disc galaxy simulations run with and without cosmic rays.
+A simple model of **cosmic-ray (CR) supernova feedback** for the code [RAMSES](https://github.com/ramses-organisation/ramses), with Python tools to analyse and compare isolated dwarf disc galaxy simulations run with and without cosmic rays.
 
 This project was developed for the course *Scientific Software Development* (M2 Physique, ENS de Lyon).
+
+I thank my supervisor Jérémy Fensch (CRAL), for his guidance throughout this project.
 
 ---
 
@@ -15,8 +17,8 @@ The model is built on top of the RAMSES tutorial [*Idealised Disc Galaxy*](https
 **Scientific goals**
 
 - Implement a simple model of SN CR feedback in RAMSES.
-- Compare gas density maps in simulations **with and without CRs**.
-- Study the influence of **CR energy losses (dissipation)** on the CR energy maps.
+- Compare different physical quantities in simulations **with and without CRs feedback**.
+- Study the influence of **CR energy losses (dissipation)**.
 
 ### Physical model
 
@@ -35,13 +37,13 @@ $$
 \qquad n_e = 1.16  n_\mathrm{H},
 $$
 
-with $\Lambda_c = 1.65 \times 10^{-16}$ cm³ s⁻¹ (Coulomb) and $\Lambda_h = 5.86 \times 10^{-16}$ cm³ s⁻¹ (hadronic), following Guo & Oh (2008). This equation is integrated exactly over each cooling time step $\Delta t$:
+with $\Lambda_c = 1.65 \times 10^{-16}$ cm³ s⁻¹ (Coulomb) and $\Lambda_h = 5.86 \times 10^{-16}$ cm³ s⁻¹ (hadronic), following Guo & Oh (2008). This equation is integrated over each cooling time step $\Delta t$:
 
 $$
 e_\mathrm{CR}(t+\Delta t) = e_\mathrm{CR}(t)  \exp\left[-(\Lambda_c + \Lambda_h)  n_e  \Delta t\right].
 $$
 
-**3. Gas heating.** All the Coulomb losses and 1/6 of the hadronic losses are transferred to the thermal energy of the gas; the rest is lost from the system (radiated). The fraction of the lost CR energy given back to the gas is therefore
+**3. Gas heating.** All the Coulomb losses and 1/6 of the hadronic losses are transferred to the thermal energy of the gas, the rest is lost from the system (radiated). The fraction of the lost CR energy given back to the thermal energy is therefore
 
 $$
 f_\mathrm{heat} = \frac{\Lambda_c + \Lambda_h/6}{\Lambda_c + \Lambda_h}.
@@ -55,25 +57,23 @@ CR transport (diffusion, streaming) is **not** included in this model.
 
 ```
 SN-CR_Feedback_for_Ramses/
-├── ICs/dwarf_galaxy/
-│   └── dwarf_galaxy.config      #DICE configuration (from the RAMSES tutorial)
-    └── dwarf_galaxy.params      # galaxy parameters (from the RAMSES tutorial) 
+├── src/sn_cr_analysis/          # Python analysis package
+│   ├── physics.py               #   energy density, star formation rate
+│   ├── snapshot.py              #   Snapshot class: a RAMSES output loaded with yt
+│   └── plotting.py              #   figures (SFR, grids of maps)
+├── examples/compare_runs/       # Example script comparing the runs (argparse)
 ├── ramses/patch/SN-CR/          # Modified RAMSES Fortran routines (the CR patch)
 │   ├── amr_parameters.f90       #   declaration of the new parameters
 │   ├── read_hydro_params.f90    #   reading of the new parameters from the namelist
 │   ├── feedback.f90             #   CR energy injection by SNe
 │   └── cooling_fine.f90         #   CR energy losses and gas heating
+├── ICs/dwarf_galaxy/            # DICE configuration files (from the RAMSES tutorial)
 ├── Thermal_run/                 # Reference run: thermal SN feedback only
-│   ├── setup.nml
-│   └── run_parallel
 ├── Thermal_CR_run/              # Thermal + CR feedback, no CR losses
-│   ├── setup.nml
-│   └── run_parallel
 ├── Thermal_CR_losses_run/       # Thermal + CR feedback + CR losses
-│   ├── setup.nml
-│   └── run_parallel
-└── plots/
-    └── plots.py                 # Analysis and figures (yt, matplotlib)
+├── environment.yml              # conda environment
+├── requirements.txt             # pip requirements
+└── pyproject.toml               # package configuration
 ```
 
 All modifications to the original RAMSES routines are marked with the comment `(Martina)` in the Fortran files.
@@ -82,11 +82,10 @@ All modifications to the original RAMSES routines are marked with the comment `(
 
 ## Requirements
 
-- A Fortran and a C compiler (e.g. GCC) and an MPI library (e.g. OpenMPI)
-- `cmake`, [GSL](https://www.gnu.org/software/gsl/) and [FFTW3](https://www.fftw.org/), needed to compile DICE
-- Python ≥ 3.9 with `numpy`, `yt` and `matplotlib`
-
-<!-- TODO: replace with `conda env create -f environment.yml` / `pip install -r requirements.txt` once these files are added -->
+- A Fortran and a C compiler (ex GCC), to compile RAMSES and DICE
+- An MPI library (ex OpenMPI), to run RAMSES in parallel
+- `cmake`, [GSL](https://www.gnu.org/software/gsl/) and [FFTW3](https://www.fftw.org/), to compile DICE
+- Python ≥ 3.10 (`numpy`, `yt` and `matplotlib` are installed with `environment.yml` or `requirements.txt`)
 
 ---
 
@@ -103,7 +102,7 @@ cd SN-CR_Feedback_for_Ramses
 
 ### 2. Get RAMSES
 
-Clone RAMSES **outside** this repository (for instance next to it):
+Clone RAMSES **outside** this repository:
 
 ```bash
 cd ..
@@ -163,13 +162,6 @@ make NDIM=3 MPI=1 PATCH=../patch/SN-CR NENER=1 EXEC=ramses-thermal-CR-losses
 
 This produces `ramses3d`, `ramses-thermal-CR3d` and `ramses-thermal-CR-losses3d` in `<path-to-ramses>/bin/`. 
 
-### 7. Python environment
-
-```bash
-conda create -n ramses-env python numpy yt matplotlib -c conda-forge
-conda activate ramses-env
-```
-
 ---
 
 ## Usage
@@ -193,8 +185,6 @@ mpirun -np 32 <path-to-ramses>/bin/ramses-thermal-CR-losses3d setup.nml > run.lo
 
 Adapt `-np` to the number of available cores. 
 
-Each simulation runs for 250 Myr and writes an output every 5 Myr (`output_XXXXX/` directories in the run folder).
-
 ### New namelist parameters
 
 The patch adds the following parameters to the `&FEEDBACK_PARAMS` block:
@@ -206,29 +196,15 @@ The patch adds the following parameters to the `&FEEDBACK_PARAMS` block:
 | `lambda_c` | real | `1.65d-16` | Coulomb loss coefficient [cm³ s⁻¹] |
 | `lambda_h` | real | `5.86d-16` | Hadronic loss coefficient [cm³ s⁻¹] |
 
-### Analysis
-
-`plots/plots.py` reads a RAMSES output with yt and produces:
-
-- a face-on gas density projection (`Density_face_on.png`);
-- the star formation history (`SFR.png`);
-- for the CR runs: face-on and edge-on CR energy density projections (`CR_energy_face_on.png`, `CR_energy_edge_on.png`) and an edge-on slice of the CR-to-thermal pressure ratio (`ratio_CR-thermal_edge_on.png`).
-
-Set the run name (`name`), the snapshot number (`snap`) and the paths at the top of the script, then run:
+### Analyse the outputs
+To make the comparison figures between the different runs:
 
 ```bash
-python plots/plots.py
+cd examples/compare_runs
+python main.py
 ```
-
-Figures are saved in `plots/plots_<run_name>/`.
-
-<!-- TODO: replace with the command-line interface once argparse is implemented, e.g.
-python plots/plots.py --run Thermal_CR_losses_run --snap 51
--->
-
-<!-- TODO: add a result figure, e.g. density maps with / without CRs
-![Density maps with and without CRs](docs/images/density_comparison.png)
--->
+ 
+See [`examples/compare_runs/README.md`](examples/compare_runs/README.md) for the options and the figures produced.
 
 ---
 
@@ -245,11 +221,6 @@ The files in `ramses/patch/SN-CR/` are modified versions of RAMSES routines, ori
 
 - Guo, F. & Oh, S. P. (2008), *Feedback heating by cosmic rays in clusters of galaxies*, MNRAS, 384, 251.
 
----
-
-## Acknowledgements
-
-I thank **Jérémy Fensch** (CRAL) for his guidance throughout this project. This work is based on the RAMSES tutorial *Idealised Disc Galaxy* and uses the DICE initial conditions generator.
 
 ## Author
 
