@@ -21,12 +21,12 @@ views = {"z": "face_on", "x": "edge_on"}
 
 def get_title(snapshot):
     """Return the title of the run of a snapshot.
-    
+
     Parameters
     ----------
     snapshot : Snapshot
         A snapshot of one of the runs.
-    
+
     Returns
     -------
     str
@@ -38,7 +38,7 @@ def get_title(snapshot):
 
 def plot_sfr(snapshots, path_to_save_plots):
     """Plot the star formation rate of several runs on the same graph.
-    
+
     Parameters
     ----------
     snapshots : list of Snapshot
@@ -71,13 +71,13 @@ def get_image(
     resolution=400,
 ):
     """Compute a 2D image of a field, centred on the box centre.
-    
+
     Parameters
     ----------
     snapshot : Snapshot
         The snapshot to image.
     field: tuple of str
-        yt field to image, ex: ("gas", "density"). 
+        yt field to image, ex: ("gas", "density").
     axis : str
         Line of sight: "z" (face-on) or "x" (edge-on).
     width : float
@@ -108,7 +108,7 @@ def get_image(
 
 def plot_grid(snapshots, images, width, cmap, label, filename, zlim=None):
     """Draw a grid of images (one row per run, one column per time) and save it.
-    
+
     Parameters
     ----------
     snapshots : list of list of Snapshot
@@ -164,7 +164,7 @@ def plot_grid(snapshots, images, width, cmap, label, filename, zlim=None):
 def density_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
     """Grid of gas density maps: one row per run, one column per output.
     Each panel shows the maximum gas density along the line of sight.
-    
+
     Parameters
     ----------
     run_dirs : list of str
@@ -206,8 +206,8 @@ def cr_energy_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
     path_to_save_plots : str
         Folder where the figure will be saved (created if needed).
     axis : str, optional
-        Line of sight: default "z" (face-on), "x" (edge-on). 
-    
+        Line of sight: default "z" (face-on), "x" (edge-on).
+
     """
     os.makedirs(path_to_save_plots, exist_ok=True)
     field = ("gas", "cosmic_ray_energy_density")
@@ -233,7 +233,7 @@ def cr_energy_grid(run_dirs, snaps, path_to_save_plots, axis="z"):
 def cr_ratio_grid(run_dirs, snaps, path_to_save_plots, axis="x"):
     """Grid of slices of P_CR / P_th: one row per run, one column per output.
     The colorbar goes from 1e-3 to 1e3, so that white means P_CR = P_th, red means P_CR > P_th, and blue means P_CR < P_th.
-    
+
     Parameters
     ----------
     run_dirs : list of str
@@ -243,7 +243,7 @@ def cr_ratio_grid(run_dirs, snaps, path_to_save_plots, axis="x"):
     path_to_save_plots : str
         Folder where the figure will be saved (created if needed).
     axis : str, optional
-        Line of sight: default "x" (edge-on), "z" (face-on). 
+        Line of sight: default "x" (edge-on), "z" (face-on).
     """
     os.makedirs(path_to_save_plots, exist_ok=True)
     field = ("gas", "cr_ratio")
